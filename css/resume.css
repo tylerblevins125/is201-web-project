@@ -1,0 +1,146 @@
+.resume-site {
+    color-scheme: light;
+    --paper: #f7f2e8;
+    --ink: #263326;
+    --muted: #50564b;
+    --accent: #7d452f;
+    --line: #d8cebd;
+    --serif: Georgia, "Times New Roman", serif;
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: system-ui, sans-serif;
+    font-size: 1rem;
+    line-height: 1.55;
+}
+
+.resume-container {
+    max-width: 57rem;
+    padding-inline: clamp(1rem, 4vw, 2rem);
+}
+
+.resume-nav {
+    padding-block: 0;
+}
+
+.resume-nav .nav {
+    width: 100%;
+    gap: 0.5rem 1.25rem;
+    padding-block: 1.15rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.resume-nav .nav-link {
+    padding: 0;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+.resume-nav [aria-current="page"] {
+    font-weight: 700;
+}
+
+.resume-site a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+}
+
+.resume-heading {
+    display: grid;
+    align-items: end;
+    min-height: clamp(15rem, 34vw, 29rem);
+    padding-block: clamp(1.6rem, 4vw, 3.5rem);
+    background-color: var(--ink);
+    background-image: linear-gradient(to top, rgb(12 20 25 / 85%), rgb(12 20 25 / 10%) 72%),
+        url("../assets/img/ProvoImage.jpg");
+    background-position: center, center 45%;
+    background-size: cover;
+    color: var(--paper);
+}
+
+.resume-heading h1 {
+    margin: 0;
+    color: inherit;
+    font-family: var(--serif);
+    font-size: clamp(2.75rem, 7vw, 5rem);
+    font-weight: 400;
+    letter-spacing: -0.045em;
+    line-height: 1.1;
+}
+
+.resume-section {
+    padding-block: clamp(1.6rem, 5vw, 2.5rem);
+    border-bottom: 1px solid var(--line);
+}
+
+.resume-section h2 {
+    margin: 0 0 1.15rem;
+    font-family: var(--serif);
+    font-size: clamp(1.55rem, 4vw, 2.15rem);
+    font-weight: 400;
+}
+
+.resume-entry + .resume-entry {
+    margin-top: 1.45rem;
+}
+
+.entry-heading,
+.entry-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.15rem 0.9rem;
+}
+
+.entry-heading h3 {
+    margin: 0;
+    font-family: inherit;
+    font-size: 1.075rem;
+    font-weight: 700;
+}
+
+.entry-heading p,
+.entry-meta p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9375rem;
+}
+
+.entry-meta {
+    margin-top: 0.2rem;
+}
+
+.resume-entry ul {
+    margin: 0.45rem 0 0;
+    padding-left: 1.2rem;
+}
+
+.resume-details {
+    margin: 0;
+}
+
+.resume-details dd {
+    margin-bottom: 0.75rem;
+}
+
+.resume-details dd:last-child {
+    margin-bottom: 0;
+}
+
+.resume-footer {
+    padding-block: 1rem 2rem;
+}
+
+.resume-footer a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+@media (max-width: 36rem) {
+    .entry-heading,
+    .entry-meta {
+        display: block;
+    }
+}

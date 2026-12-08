@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Date Night Planner | Tyler Blevins</title>
+    <link rel="icon" href="assets/favicon.ico">
+    <style>
+        :root {
+            color-scheme: light;
+            --paper: #f7f2e8;
+            --ink: #263326;
+            --muted: #50564b;
+            --accent: #7d452f;
+            --line: #d8cebd;
+            font-family: system-ui, sans-serif;
+            color: var(--ink);
+            background: var(--paper);
+            line-height: 1.55;
+        }
+
+        * { box-sizing: border-box; }
+        body { margin: 0; }
+        a { color: var(--accent); text-underline-offset: 0.2em; }
+        button, select { font: inherit; }
+
+        :focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 4px;
+        }
+
+        .page {
+            width: min(100% - 2rem, 61rem);
+            margin-inline: auto;
+        }
+
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem 1.25rem;
+            padding-block: 1.15rem;
+            border-bottom: 1px solid var(--line);
+        }
+
+        nav [aria-current="page"] { font-weight: 700; }
+
+        header {
+            padding-block: clamp(1.8rem, 6vw, 3.5rem) 1.65rem;
+        }
+
+        h1, h2, h3 {
+            margin: 0;
+            font-family: Georgia, "Times New Roman", serif;
+            font-weight: 400;
+            line-height: 1.1;
+        }
+
+        h1 {
+            font-size: clamp(2.75rem, 7vw, 5rem);
+            letter-spacing: -0.045em;
+        }
+
+        h2 { font-size: 2rem; }
+        h3 { font-size: 1.35rem; }
+
+        header p {
+            margin: 0.65rem 0 0;
+            color: var(--muted);
+        }
+
+        main { padding-bottom: 3rem; }
+
+        form {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            align-items: end;
+            gap: 1rem;
+            padding: clamp(1rem, 4vw, 1.6rem);
+            background: #fffaf1;
+            border: 1px solid var(--line);
+        }
+
+        label {
+            display: grid;
+            gap: 0.3rem;
+            font-weight: 650;
+        }
+
+        select {
+            width: 100%;
+            min-height: 2.75rem;
+            padding: 0.4rem 0.65rem;
+            border: 1px solid #a99e8a;
+            border-radius: 0.25rem;
+            background: #fff;
+            color: var(--ink);
+            font-weight: 400;
+        }
+
+        button {
+            grid-column: 1 / -1;
+            justify-self: start;
+            min-height: 2.75rem;
+            padding: 0.55rem 1rem;
+            border: 1px solid var(--ink);
+            border-radius: 0.25rem;
+            background: var(--ink);
+            color: #fffaf1;
+            cursor: pointer;
+        }
+
+        button:hover { background: #394c38; }
+
+        #plan {
+            margin-top: 1.35rem;
+            padding: clamp(1rem, 4vw, 1.75rem);
+            border-top: 3px solid var(--accent);
+            background: #fffaf1;
+        }
+
+        #plan p { margin: 0.5rem 0 0; }
+        #plan ol { padding-left: 1.35rem; }
+        #plan li + li { margin-top: 0.35rem; }
+        .plan-details, #match-count { color: var(--muted); }
+        #match-count { margin: 0.6rem 0 0; }
+        #match-count:empty { margin: 0; }
+        .thoughtful-touch { border-top: 1px solid var(--line); padding-top: 1rem; }
+
+        @media (max-width: 38rem) {
+            form { grid-template-columns: minmax(0, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <nav class="page" aria-label="Site navigation">
+        <a href="index.html">My Resume</a>
+        <a href="scratch.html">My Beautiful Wife</a>
+        <a href="app.html" aria-current="page">Date Night Planner</a>
+    </nav>
+    <main class="page">
+        <header>
+            <h1>Date Night Planner</h1>
+            <p>Pick your time, budget, and setting to get a date idea for two.</p>
+        </header>
+        <form id="planner">
+            <label for="time">Time available
+                <select id="time" name="time">
+                    <option value="30">Up to 30 minutes</option>
+                    <option value="60" selected>Up to 1 hour</option>
+                    <option value="120">Up to 2 hours</option>
+                </select>
+            </label>
+            <label for="budget">Budget for two
+                <select id="budget" name="budget">
+                    <option value="0">Free</option>
+                    <option value="20" selected>Up to $20</option>
+                    <option value="40">Up to $40</option>
+                </select>
+            </label>
+            <label for="setting">Setting
+                <select id="setting" name="setting">
+                    <option value="any">Anywhere</option>
+                    <option value="inside">Indoors</option>
+                    <option value="outside">Outdoors</option>
+                </select>
+            </label>
+            <button type="submit" id="generate">Find a date idea</button>
+        </form>
+        <noscript><p>Enable JavaScript in your browser to use the date planner.</p></noscript>
+        <p id="match-count" role="status"></p>
+        <section id="plan" aria-labelledby="plan-title" hidden>
+            <h2 id="plan-title" tabindex="-1"></h2>
+            <p id="plan-details" class="plan-details"></p>
+            <ol id="plan-steps"></ol>
+            <div class="thoughtful-touch">
+                <h3>A thoughtful touch</h3>
+                <p id="plan-touch"></p>
+            </div>
+        </section>
+    </main>
+    <script>
+        const ideas = [
+            {
+                name: "Photo hunt around the block", minutes: 25, budget: 0, setting: "outside",
+                steps: ["Each pick three things to look for, such as something heart-shaped or something in your favorite color.", "Walk a familiar route, photograph what you find, and compare your favorite shots."],
+                touch: "Take one extra photo of something that reminds you of each other."
+            },
+            {
+                name: "Three-song living room concert", minutes: 25, budget: 0, setting: "inside",
+                steps: ["Pick songs for three categories: a shared memory, a song that always cheers you up, and a song that fits tonight.", "Play your picks and tell each other the story behind them."],
+                touch: "Dedicate one of your songs to something you admire about the other person."
+            },
+            {
+                name: "Porch-sunset check-in", minutes: 20, budget: 0, setting: "outside",
+                steps: ["Take a drink from home to your porch or a quiet spot you can reach on foot.", "Put your phones away and trade one highlight from the day and one thing you’re looking forward to."],
+                touch: "Ask what would make the other person’s week a little easier."
+            },
+            {
+                name: "Plan an imaginary road trip", minutes: 30, budget: 0, setting: "inside",
+                steps: ["Each choose one destination and look at how you would get there.", "Pick a scenic stop, one snack, and a theme song for each route, then choose a favorite."],
+                touch: "Save the winning route for a real trip someday."
+            },
+            {
+                name: "Picnic with a view", minutes: 55, budget: 20, setting: "outside",
+                steps: ["Choose a park nearby and set aside part of your budget for a favorite snack each.", "Pack food from home, then walk together before settling in for a picnic."],
+                touch: "Pack a short thank-you note for something small the other person did recently."
+            },
+            {
+                name: "Blind dessert tasting", minutes: 45, budget: 20, setting: "inside",
+                steps: ["Pick up two or three desserts within your budget and split them into bite-sized samples.", "Take turns guessing the flavors, then rank your favorites and pick a winner."],
+                touch: "Set aside the last bite of the winner for the other person."
+            },
+            {
+                name: "Choose-each-other’s bookstore date", minutes: 90, budget: 40, setting: "inside",
+                steps: ["At a local bookstore, each choose a book you think the other person would enjoy.", "Read a favorite passage from your picks. If you buy a book, stay within the shared budget."],
+                touch: "Write a bookmark with a sentence about what made you think of them."
+            },
+            {
+                name: "Scenic walk and a shared treat", minutes: 100, budget: 40, setting: "outside",
+                steps: ["Choose a nearby trail and set a turnaround time that leaves room for a stop afterward.", "Pick a treat to share on the way home and swap favorite moments from the walk."],
+                touch: "Let the person who gets less time outdoors choose the pace and the playlist."
+            }
+        ];
+
+        const form = document.getElementById("planner");
+        const result = document.getElementById("plan");
+        const title = document.getElementById("plan-title");
+        const details = document.getElementById("plan-details");
+        const steps = document.getElementById("plan-steps");
+        const touch = document.getElementById("plan-touch");
+        const status = document.getElementById("match-count");
+        const button = document.getElementById("generate");
+        let previousIdea;
+
+        form.addEventListener("change", () => {
+            button.textContent = "Find a date idea";
+            result.hidden = true;
+            status.textContent = "";
+        });
+
+        form.addEventListener("submit", (event) => {
+            event.preventDefault();
+
+            const choices = new FormData(form);
+            const time = Number(choices.get("time"));
+            const budget = Number(choices.get("budget"));
+            const setting = choices.get("setting");
+            const matches = ideas.filter((idea) =>
+                idea.minutes <= time && idea.budget <= budget
+                && (setting === "any" || idea.setting === setting)
+            );
+            const alternatives = matches.filter((idea) => idea !== previousIdea);
+            const pool = alternatives.length ? alternatives : matches;
+            const idea = pool[Math.floor(Math.random() * pool.length)];
+            previousIdea = idea;
+
+            title.textContent = idea.name;
+            const cost = idea.budget === 0 ? "Free" : "Budget up to $" + idea.budget;
+            details.textContent = idea.minutes + " minutes · " + cost;
+            steps.replaceChildren(...idea.steps.map((text) => {
+                const step = document.createElement("li");
+                step.textContent = text;
+                return step;
+            }));
+            touch.textContent = idea.touch;
+            button.textContent = "Try another idea";
+            result.hidden = false;
+            status.textContent = matches.length + " ideas match your choices.";
+            title.focus();
+        });
+    </script>
+</body>
+</html>
