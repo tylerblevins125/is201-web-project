@@ -123,14 +123,6 @@ h2 {
     height: auto;
 }
 
-.wedding-photo figcaption {
-    margin: 0.55rem 0 0.1rem;
-    color: var(--muted);
-    font-size: 0.9375rem;
-    font-style: italic;
-    text-align: center;
-}
-
 .media-section {
     border-top: 1px solid var(--line);
     padding-block: clamp(2rem, 5vw, 3.5rem);
